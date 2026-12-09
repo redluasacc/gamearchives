@@ -2,23 +2,32 @@
 <html>
 <head>
   <meta charset="utf-8">
-  <title>Redirecting to Game Archives...</title>
+  <title>Game Archives</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+    iframe { border: none; width: 100%; height: 100%; }
+    #status { font-family: sans-serif; padding: 20px; }
+  </style>
 </head>
 <body>
-  <p>Redirecting to the game server...</p>
+  <div id="status">Loading game server...</div>
+  <iframe id="frame" style="display:none;"></iframe>
   <script>
     fetch('site.json?t=' + Date.now())
       .then(r => r.json())
       .then(data => {
-        if (data.url) {
-          window.location.replace(data.url);
+        if (data.url && data.url.startsWith('http')) {
+          const f = document.getElementById('frame');
+          f.src = data.url;
+          f.style.display = 'block';
+          document.getElementById('status').style.display = 'none';
         } else {
-          document.body.innerHTML = '<p>No active server URL.</p>';
+          document.getElementById('status').textContent = 'No active server URL.';
         }
       })
       .catch(() => {
-        document.body.innerHTML = '<p>Failed to load server URL.</p>';
+        document.getElementById('status').textContent = 'Failed to load server URL.';
       });
   </script>
 </body>
