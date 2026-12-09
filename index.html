@@ -5,30 +5,260 @@
   <title>Game Archives</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <style>
-    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
-    iframe { border: none; width: 100%; height: 100%; }
-    #status { font-family: sans-serif; padding: 20px; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, sans-serif;
+      background: #111;
+      color: #eee;
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    h1 { font-size: 1.5rem; margin: 0 0 12px; }
+    .msg { color: #bbb; max-width: 480px; line-height: 1.5; margin-bottom: 8px; }
+    .sub { color: #777; font-size: 0.9rem; margin-bottom: 20px; }
+    a.btn {
+      display: inline-block;
+      padding: 12px 24px;
+      background: #2d7ef7;
+      color: #fff;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: 600;
+      margin-bottom: 20px;
+    }
+    a.btn:hover { background: #1a66d6; }
+    .err { color: #f66; margin-top: 12px; }
+    /* Snake game */
+    #game-wrap {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 10px;
+    }
+    #game-wrap.visible { display: flex; }
+    canvas {
+      background: #000;
+      border: 2px solid #333;
+      border-radius: 8px;
+      display: block;
+      touch-action: none;
+    }
+    #score {
+      margin-top: 8px;
+      color: #aaa;
+      font-size: 0.9rem;
+    }
+    #hint {
+      margin-top: 6px;
+      color: #666;
+      font-size: 0.8rem;
+    }
+    .controls {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .controls button {
+      background: #222;
+      color: #eee;
+      border: 1px solid #444;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 1rem;
+      cursor: pointer;
+      user-select: none;
+    }
+    .controls button:active { background: #333; }
   </style>
 </head>
 <body>
-  <div id="status">Loading game server...</div>
-  <iframe id="frame" style="display:none;"></iframe>
+  <h1>Game Archives</h1>
+  <div class="msg" id="msg">Finding the active server...</div>
+  <div class="sub" id="sub"></div>
+  <a id="go" class="btn" href="#" style="display:none;">Enter the server</a>
+  <div class="err" id="err"></div>
+
+  <!-- Snake game (hidden until needed) -->
+  <div id="game-wrap">
+    <canvas id="snake" width="300" height="300"></canvas>
+    <div id="score">Score: 0</div>
+    <div id="hint">Use arrow keys / WASD, or the buttons below.</div>
+    <div class="controls">
+      <button data-dir="up">▲</button>
+      <button data-dir="left">◀</button>
+      <button data-dir="down">▼</button>
+      <button data-dir="right">▶</button>
+    </div>
+  </div>
+
   <script>
+    const msg = document.getElementById('msg');
+    const sub = document.getElementById('sub');
+    const go  = document.getElementById('go');
+    const err = document.getElementById('err');
+    const gameWrap = document.getElementById('game-wrap');
+
     fetch('site.json?t=' + Date.now())
       .then(r => r.json())
       .then(data => {
-        if (data.url && data.url.startsWith('http')) {
-          const f = document.getElementById('frame');
-          f.src = data.url;
-          f.style.display = 'block';
-          document.getElementById('status').style.display = 'none';
+        if (data.url && data.url.startsWith('http') && data.url !== 'https://example.com') {
+          // Server is up
+          msg.textContent = 'Server is online.';
+          sub.textContent = 'Redirecting you in a moment...';
+          go.href = data.url;
+          go.style.display = 'inline-block';
+          setTimeout(() => window.location.replace(data.url), 1200);
         } else {
-          document.getElementById('status').textContent = 'No active server URL.';
+          showUpdatingScreen();
         }
       })
       .catch(() => {
-        document.getElementById('status').textContent = 'Failed to load server URL.';
+        showUpdatingScreen();
       });
+
+    function showUpdatingScreen() {
+      msg.textContent = "We're sorry! The server is updating right now.";
+      sub.textContent = "If you're seeing this, please wait a few moments and refresh the page. While you wait, play a Snake game below.";
+      gameWrap.classList.add('visible');
+      startSnake();
+    }
+
+    /* ---------- Snake game ---------- */
+    let snakeStarted = false;
+    function startSnake() {
+      if (snakeStarted) return;
+      snakeStarted = true;
+
+      const canvas = document.getElementById('snake');
+      const ctx = canvas.getContext('2d');
+      const scoreEl = document.getElementById('score');
+      const box = 15;                       // grid cell size
+      const cols = canvas.width / box;
+      const rows = canvas.height / box;
+
+      let snake, dir, nextDir, food, score, timer, dead;
+
+      function reset() {
+        snake = [{x: 5, y: 5}];
+        dir = {x: 1, y: 0};
+        nextDir = dir;
+        score = 0;
+        dead = false;
+        scoreEl.textContent = 'Score: 0';
+        placeFood();
+      }
+
+      function placeFood() {
+        do {
+          food = {
+            x: Math.floor(Math.random() * cols),
+            y: Math.floor(Math.random() * rows)
+          };
+        } while (snake.some(s => s.x === food.x && s.y === food.y));
+      }
+
+      function step() {
+        if (dead) return;
+        dir = nextDir;
+        const head = {x: snake[0].x + dir.x, y: snake[0].y + dir.y};
+
+        // Wall collision
+        if (head.x < 0 || head.x >= cols || head.y < 0 || head.y >= rows) {
+          return gameOver();
+        }
+        // Self collision
+        if (snake.some(s => s.x === head.x && s.y === head.y)) {
+          return gameOver();
+        }
+
+        snake.unshift(head);
+        if (head.x === food.x && head.y === food.y) {
+          score += 10;
+          scoreEl.textContent = 'Score: ' + score;
+          placeFood();
+        } else {
+          snake.pop();
+        }
+        draw();
+      }
+
+      function draw() {
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Food
+        ctx.fillStyle = '#f55';
+        ctx.fillRect(food.x * box, food.y * box, box, box);
+
+        // Snake
+        snake.forEach((s, i) => {
+          ctx.fillStyle = i === 0 ? '#7cf' : '#2d7ef7';
+          ctx.fillRect(s.x * box, s.y * box, box - 1, box - 1);
+        });
+
+        if (dead) {
+          ctx.fillStyle = 'rgba(0,0,0,0.6)';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = '#fff';
+          ctx.font = 'bold 20px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('Game Over', canvas.width / 2, canvas.height / 2 - 10);
+          ctx.font = '14px system-ui, sans-serif';
+          ctx.fillText('Press any key to restart', canvas.width / 2, canvas.height / 2 + 16);
+        }
+      }
+
+      function gameOver() {
+        dead = true;
+        draw();
+        clearInterval(timer);
+        // restart on any key
+        const restart = () => {
+          window.removeEventListener('keydown', restart);
+          reset();
+          timer = setInterval(step, 110);
+          draw();
+        };
+        window.addEventListener('keydown', restart, {once: true});
+      }
+
+      function setDir(nx, ny) {
+        // Prevent reversing directly into itself
+        if (nx === -dir.x && ny === -dir.y) return;
+        nextDir = {x: nx, y: ny};
+      }
+
+      window.addEventListener('keydown', e => {
+        if (dead) return;
+        switch (e.key) {
+          case 'ArrowUp':    case 'w': case 'W': setDir(0, -1); e.preventDefault(); break;
+          case 'ArrowDown':  case 's': case 'S': setDir(0,  1); e.preventDefault(); break;
+          case 'ArrowLeft':  case 'a': case 'A': setDir(-1, 0); e.preventDefault(); break;
+          case 'ArrowRight': case 'd': case 'D': setDir( 1, 0); e.preventDefault(); break;
+        }
+      });
+
+      document.querySelectorAll('.controls button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          switch (btn.dataset.dir) {
+            case 'up':    setDir(0, -1); break;
+            case 'down':  setDir(0,  1); break;
+            case 'left':  setDir(-1, 0); break;
+            case 'right': setDir( 1, 0); break;
+          }
+        });
+      });
+
+      reset();
+      draw();
+      timer = setInterval(step, 110);
+    }
   </script>
 </body>
 </html>
