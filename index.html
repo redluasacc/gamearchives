@@ -1,264 +1,146 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 <head>
-  <meta charset="utf-8">
-  <title>Game Archives</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <style>
-    * { box-sizing: border-box; }
-    body {
-      font-family: system-ui, sans-serif;
-      background: #111;
-      color: #eee;
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      text-align: center;
-    }
-    h1 { font-size: 1.5rem; margin: 0 0 12px; }
-    .msg { color: #bbb; max-width: 480px; line-height: 1.5; margin-bottom: 8px; }
-    .sub { color: #777; font-size: 0.9rem; margin-bottom: 20px; }
-    a.btn {
-      display: inline-block;
-      padding: 12px 24px;
-      background: #2d7ef7;
-      color: #fff;
-      text-decoration: none;
-      border-radius: 8px;
-      font-weight: 600;
-      margin-bottom: 20px;
-    }
-    a.btn:hover { background: #1a66d6; }
-    .err { color: #f66; margin-top: 12px; }
-    /* Snake game */
-    #game-wrap {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      margin-top: 10px;
-    }
-    #game-wrap.visible { display: flex; }
-    canvas {
-      background: #000;
-      border: 2px solid #333;
-      border-radius: 8px;
-      display: block;
-      touch-action: none;
-    }
-    #score {
-      margin-top: 8px;
-      color: #aaa;
-      font-size: 0.9rem;
-    }
-    #hint {
-      margin-top: 6px;
-      color: #666;
-      font-size: 0.8rem;
-    }
-    .controls {
-      display: flex;
-      gap: 8px;
-      margin-top: 12px;
-    }
-    .controls button {
-      background: #222;
-      color: #eee;
-      border: 1px solid #444;
-      border-radius: 8px;
-      padding: 10px 14px;
-      font-size: 1rem;
-      cursor: pointer;
-      user-select: none;
-    }
-    .controls button:active { background: #333; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GameArchive</title>
+<style>
+  :root{
+    --bg:#f5f1e8;--fg:#111;--link:#2b5d8c;--link-h:#123c63;
+    --muted:#6b6357;--line:#cfc8b8;--panel:#efe9db;--accent:#8a1c1c;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --serif:Georgia,'Times New Roman',serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--fg)}
+  body{font:14px/1.5 var(--serif)}
+  a{color:var(--link);text-decoration:none}
+  a:hover{color:var(--link-h);text-decoration:underline}
+  header{border-bottom:2px solid var(--fg);background:var(--panel)}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 18px}
+  .bar{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:14px 0}
+  .brand{display:flex;align-items:baseline;gap:10px}
+  .brand h1{font:normal 30px/1 var(--serif);letter-spacing:-.01em;margin:0}
+  .brand small{font:11px/1 var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.14em}
+  main{padding:26px 0 60px}
+  h2{font:normal 22px/1.2 var(--serif);margin:0 0 4px}
+  .lede{color:var(--muted);font:13px var(--mono);margin:0 0 18px}
+  .toolbar{display:flex;gap:8px;align-items:center;margin:0 0 14px;flex-wrap:wrap}
+  .toolbar input[type=search]{flex:1;min-width:220px;padding:7px 9px;
+    border:1px solid var(--line);background:#fffdf7;font:14px var(--mono);color:var(--fg)}
+  .toolbar input[type=search]:focus{outline:1px solid var(--link)}
+  .btn{padding:6px 10px;border:1px solid var(--fg);background:var(--fg);color:#fff;
+    font:12px var(--mono);cursor:pointer}
+  .btn.ghost{background:none;color:var(--fg);border-color:var(--line)}
+  .btn.ghost:hover{border-color:var(--fg)}
+  table{width:100%;border-collapse:collapse;background:#fffdf7;border:1px solid var(--line)}
+  thead th{font:11px var(--mono);text-transform:uppercase;letter-spacing:.1em;
+    color:var(--muted);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);
+    background:var(--panel)}
+  tbody td{padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:#faf6ea}
+  td.name a{font:14px var(--mono)}
+  td.size{font:12px var(--mono);color:var(--muted);white-space:nowrap;width:1%}
+  td.get{width:1%;white-space:nowrap}
+  td.get a{font:12px var(--mono);padding:3px 8px;border:1px solid var(--line);display:inline-block}
+  td.get a:hover{border-color:var(--fg);text-decoration:none}
+  .empty{padding:26px;text-align:center;color:var(--muted);font:13px var(--mono);
+    border:1px dashed var(--line)}
+  .status{font:12px var(--mono);color:var(--muted);margin:14px 0 0}
+  footer{border-top:1px solid var(--line);margin-top:40px;padding:16px 0;
+    font:11px var(--mono);color:var(--muted)}
+</style>
 </head>
 <body>
-  <h1>Game Archives</h1>
-  <div class="msg" id="msg">Finding the active server...</div>
-  <div class="sub" id="sub"></div>
-  <a id="go" class="btn" href="#" style="display:none;">Enter the server</a>
-  <div class="err" id="err"></div>
-
-  <!-- Snake game (hidden until needed) -->
-  <div id="game-wrap">
-    <canvas id="snake" width="300" height="300"></canvas>
-    <div id="score">Score: 0</div>
-    <div id="hint">Use arrow keys / WASD, or the buttons below.</div>
-    <div class="controls">
-      <button data-dir="up">▲</button>
-      <button data-dir="left">◀</button>
-      <button data-dir="down">▼</button>
-      <button data-dir="right">▶</button>
+<header>
+  <div class="wrap"><div class="bar">
+    <div class="brand"><h1>GameArchive</h1><small>static build archive</small></div>
+  </div></div>
+</header>
+<main>
+  <div class="wrap">
+    <h2>Games</h2>
+    <p class="lede" id="lede">loading…</p>
+    <div class="toolbar">
+      <input id="filter" type="search" placeholder="filter by name…" autocomplete="off">
+      <button class="btn ghost" id="reload" type="button">reload</button>
     </div>
+    <table>
+      <thead><tr><th>identifier</th><th>size</th><th></th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="empty" id="empty" hidden>no .zip files in games/</div>
+    <p class="status" id="status"></p>
   </div>
+</main>
+<footer><div class="wrap">GameArchive · <span id="stamp"></span></div></footer>
+<script>
+"use strict";
+(function () {
+  const $ = id => document.getElementById(id);
+  const rowsEl   = $("rows");
+  const emptyEl  = $("empty");
+  const statusEl = $("status");
+  const ledeEl   = $("lede");
+  const filterEl = $("filter");
+  let items = [];
 
-  <script>
-    const msg = document.getElementById('msg');
-    const sub = document.getElementById('sub');
-    const go  = document.getElementById('go');
-    const err = document.getElementById('err');
-    const gameWrap = document.getElementById('game-wrap');
+  const stripZip = n => n.replace(/\.zip$/i, "");
+  const fmtSize = b => {
+    if (!b) return "0 B";
+    const u = ["B","KB","MB","GB","TB"]; let i = 0;
+    while (b >= 1000 && i < u.length - 1) { b /= 1000; i++; }
+    return (b < 10 && i > 0 ? b.toFixed(2) : Math.round(b)) + " " + u[i];
+  };
 
-    fetch('site.json?t=' + Date.now())
-      .then(r => r.json())
-      .then(data => {
-        if (data.url && data.url.startsWith('http') && data.url !== 'https://example.com') {
-          // Server is up
-          msg.textContent = 'Server is online.';
-          sub.textContent = 'Redirecting you in a moment...';
-          go.href = data.url;
-          go.style.display = 'inline-block';
-          setTimeout(() => window.location.replace(data.url), 1200);
-        } else {
-          showUpdatingScreen();
-        }
-      })
-      .catch(() => {
-        showUpdatingScreen();
-      });
-
-    function showUpdatingScreen() {
-      msg.textContent = "We're sorry! The server is updating right now.";
-      sub.textContent = "If you're seeing this, please wait a few moments and refresh the page. While you wait, play a Snake game below.";
-      gameWrap.classList.add('visible');
-      startSnake();
+  function render() {
+    const q = filterEl.value.trim().toLowerCase();
+    const shown = items.filter(x => stripZip(x.name).toLowerCase().includes(q));
+    rowsEl.innerHTML = "";
+    emptyEl.hidden = shown.length !== 0;
+    for (const it of shown) {
+      const tr  = document.createElement("tr");
+      const tdN = document.createElement("td"); tdN.className = "name";
+      const aN  = document.createElement("a");
+      aN.textContent = stripZip(it.name);
+      aN.href = "games/" + encodeURIComponent(it.name);
+      aN.setAttribute("download", "");
+      tdN.appendChild(aN);
+      const tdS = document.createElement("td"); tdS.className = "size";
+      tdS.textContent = fmtSize(it.size);
+      const tdG = document.createElement("td"); tdG.className = "get";
+      const aG  = document.createElement("a");
+      aG.textContent = "download";
+      aG.href = "games/" + encodeURIComponent(it.name);
+      aG.setAttribute("download", "");
+      tdG.appendChild(aG);
+      tr.append(tdN, tdS, tdG);
+      rowsEl.appendChild(tr);
     }
+    ledeEl.textContent = shown.length + " of " + items.length + " games";
+  }
 
-    /* ---------- Snake game ---------- */
-    let snakeStarted = false;
-    function startSnake() {
-      if (snakeStarted) return;
-      snakeStarted = true;
-
-      const canvas = document.getElementById('snake');
-      const ctx = canvas.getContext('2d');
-      const scoreEl = document.getElementById('score');
-      const box = 15;                       // grid cell size
-      const cols = canvas.width / box;
-      const rows = canvas.height / box;
-
-      let snake, dir, nextDir, food, score, timer, dead;
-
-      function reset() {
-        snake = [{x: 5, y: 5}];
-        dir = {x: 1, y: 0};
-        nextDir = dir;
-        score = 0;
-        dead = false;
-        scoreEl.textContent = 'Score: 0';
-        placeFood();
-      }
-
-      function placeFood() {
-        do {
-          food = {
-            x: Math.floor(Math.random() * cols),
-            y: Math.floor(Math.random() * rows)
-          };
-        } while (snake.some(s => s.x === food.x && s.y === food.y));
-      }
-
-      function step() {
-        if (dead) return;
-        dir = nextDir;
-        const head = {x: snake[0].x + dir.x, y: snake[0].y + dir.y};
-
-        // Wall collision
-        if (head.x < 0 || head.x >= cols || head.y < 0 || head.y >= rows) {
-          return gameOver();
-        }
-        // Self collision
-        if (snake.some(s => s.x === head.x && s.y === head.y)) {
-          return gameOver();
-        }
-
-        snake.unshift(head);
-        if (head.x === food.x && head.y === food.y) {
-          score += 10;
-          scoreEl.textContent = 'Score: ' + score;
-          placeFood();
-        } else {
-          snake.pop();
-        }
-        draw();
-      }
-
-      function draw() {
-        ctx.fillStyle = '#000';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        // Food
-        ctx.fillStyle = '#f55';
-        ctx.fillRect(food.x * box, food.y * box, box, box);
-
-        // Snake
-        snake.forEach((s, i) => {
-          ctx.fillStyle = i === 0 ? '#7cf' : '#2d7ef7';
-          ctx.fillRect(s.x * box, s.y * box, box - 1, box - 1);
-        });
-
-        if (dead) {
-          ctx.fillStyle = 'rgba(0,0,0,0.6)';
-          ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.fillStyle = '#fff';
-          ctx.font = 'bold 20px system-ui, sans-serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('Game Over', canvas.width / 2, canvas.height / 2 - 10);
-          ctx.font = '14px system-ui, sans-serif';
-          ctx.fillText('Press any key to restart', canvas.width / 2, canvas.height / 2 + 16);
-        }
-      }
-
-      function gameOver() {
-        dead = true;
-        draw();
-        clearInterval(timer);
-        // restart on any key
-        const restart = () => {
-          window.removeEventListener('keydown', restart);
-          reset();
-          timer = setInterval(step, 110);
-          draw();
-        };
-        window.addEventListener('keydown', restart, {once: true});
-      }
-
-      function setDir(nx, ny) {
-        // Prevent reversing directly into itself
-        if (nx === -dir.x && ny === -dir.y) return;
-        nextDir = {x: nx, y: ny};
-      }
-
-      window.addEventListener('keydown', e => {
-        if (dead) return;
-        switch (e.key) {
-          case 'ArrowUp':    case 'w': case 'W': setDir(0, -1); e.preventDefault(); break;
-          case 'ArrowDown':  case 's': case 'S': setDir(0,  1); e.preventDefault(); break;
-          case 'ArrowLeft':  case 'a': case 'A': setDir(-1, 0); e.preventDefault(); break;
-          case 'ArrowRight': case 'd': case 'D': setDir( 1, 0); e.preventDefault(); break;
-        }
-      });
-
-      document.querySelectorAll('.controls button').forEach(btn => {
-        btn.addEventListener('click', () => {
-          switch (btn.dataset.dir) {
-            case 'up':    setDir(0, -1); break;
-            case 'down':  setDir(0,  1); break;
-            case 'left':  setDir(-1, 0); break;
-            case 'right': setDir( 1, 0); break;
-          }
-        });
-      });
-
-      reset();
-      draw();
-      timer = setInterval(step, 110);
+  async function load() {
+    statusEl.textContent = "loading manifest.json…";
+    try {
+      const r = await fetch("manifest.json", { cache: "no-store" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const j = await r.json();
+      items = j.files || [];
+      statusEl.textContent = "ok · " + items.length + " files";
+    } catch (e) {
+      items = [];
+      statusEl.textContent = "manifest error: " + e.message;
     }
-  </script>
+    render();
+  }
+
+  filterEl.addEventListener("input", render);
+  $("reload").addEventListener("click", load);
+  $("stamp").textContent = new Date().toISOString().slice(0,19).replace("T"," ");
+  load();
+})();
+</script>
 </body>
 </html>
