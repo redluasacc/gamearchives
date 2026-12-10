@@ -1,5 +1,5 @@
 {
-  "manhunt 1 RUSSIAN VERSION": "https://archive.org/download/manhunt-pc-redump/MANHUNT-PC-REDUMP/Manhunt%202%20%28Russia%29.zip",
+    "manhunt 1 (RUSSIAN)": "https://archive.org/download/manhunt-pc-redump/MANHUNT-PC-REDUMP/Manhunt%202%20%28Russia%29.zip",
   "Manhunt 2 USA PC version": "https://archive.org/download/manhunt-2-usa-pc-version/Manhunt%202%20USA%20PC%20version.zip",
   "Half-Life": "https://archive.org/download/half-life-gameoftheyearedition/HALF_LIFE.zip",
   "Counter-Strike": "https://archive.org/download/counter-strike-1.5/accumulative/csbeta_1.0.zip",
@@ -21,5 +21,23 @@
   "Frontier Legends": "https://archive.org/download/frontier-legends/Frontier%20Legends.zip",
   "Deep Rock Galactic": "https://archive.org/download/deep-rock-galactic/Deep%20Rock%20Galactic.zip",
   "Battlebit Remastered": "https://archive.org/download/battlebit-remastered/Battlebit%20Remastered.zip",
-  "Incursion: Reforged": "https://archive.org/download/incursion-reforged/Incursion%20Reforged.zip"
+  "Incursion: Reforged": "https://archive.org/download/incursion-reforged/Incursion%20Reforged.zip",
+  "Doom (1993)": "https://archive.org/download/doom-1993/DOOM%20%281993%29.zip",
+  "Quake": "https://archive.org/download/quake-slipgate/Quake%20%28PC%20Version%29.zip",
+  "System Shock 2": "https://archive.org/download/SystemShock2USA/System%20Shock%202%20%28USA%29.zip",
+  "Deus Ex (2000)": "https://archive.org/download/pc_redump/Deus%20Ex%20%28USA%29%20%28Game%20of%20the%20Year%20Edition%29.zip",
+  "BioShock": "https://archive.org/download/pc_redump/BioShock%20%28USA%29%20%28En%2CFr%2CDe%2CEs%2CIt%29.zip",
+  "Diablo (1997)": "https://archive.org/download/miyoo-mini-ports-required-files/Diablo.zip",
+  "Sid Meier's Civilization IV": "https://archive.org/download/pc_redump/Sid%20Meier%27s%20Civilization%20IV%20%28Europe%29%20%28En%2CFr%2CDe%2CEs%2CIt%29.zip",
+  "StarCraft": "https://archive.org/download/pc_redump/StarCraft%20%28USA%29%20%28Rerelease%29%20%2819990311%29.zip",
+  "Warcraft III: Reign of Chaos": "https://archive.org/download/warcraft-iii-1-29-2-9231/Warcraft%20III%201.29.2.9231.zip",
+  "Age of Empires II HD": "https://archive.org/download/age-of-empires-ii/Age%20of%20Empires%20II.zip",
+  "Command & Conquer: Red Alert": "https://archive.org/download/CommandConquerRedAlertCounterstrikeUSA/Command%20%26%20Conquer%20-%20Red%20Alert%20-%20Counterstrike%20%28USA%29.zip",
+  "SimCity 2000": "https://archive.org/download/SimCity2000NetworkEditionUSA/SimCity%202000%20Network%20Edition%20%28USA%29.zip",
+  "Duke Nukem 3D": "https://archive.org/download/duke-nukem-3d-atomic-edition-1.4-1996-atari-inc/Duke%20Nukem%203d%20Atomic%20Edition%201.4%20%281996%29%28Atari%20Inc%29.zip",
+  "Blood": "https://archive.org/download/Blood1997Monolith/Blood%20%281997%29%28Monolith%29.zip",
+  "Heretic": "https://archive.org/download/HereticShadowOfTheSerpentRiders/Heretic.ZIP",
+  "Strife": "https://archive.org/download/msdos_Strife_1996/Strife_1996.zip",
+  "Descent": "https://archive.org/download/jogos-portmaster-r36s/Descent.zip",
+  "Undertale": "https://archive.org/download/undertale-red/UNDERTALE%20-%20RED%20PC%20Ver.zip"
 }
