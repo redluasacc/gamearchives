@@ -7,7 +7,7 @@
 <style>
   :root{
     --bg:#f5f1e8;--fg:#111;--link:#2b5d8c;--link-h:#123c63;
-    --muted:#6b6357;--line:#cfc8b8;--panel:#efe9db;--accent:#8a1c1c;
+    --muted:#6b6357;--line:#cfc8b8;--panel:#efe9db;
     --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
     --serif:Georgia,'Times New Roman',serif;
   }
@@ -41,7 +41,7 @@
   tbody tr:last-child td{border-bottom:0}
   tbody tr:hover{background:#faf6ea}
   td.name a{font:14px var(--mono)}
-  td.size{font:12px var(--mono);color:var(--muted);white-space:nowrap;width:1%}
+  td.host{font:12px var(--mono);color:var(--muted);white-space:nowrap;width:1%}
   td.get{width:1%;white-space:nowrap}
   td.get a{font:12px var(--mono);padding:3px 8px;border:1px solid var(--line);display:inline-block}
   td.get a:hover{border-color:var(--fg);text-decoration:none}
@@ -55,7 +55,7 @@
 <body>
 <header>
   <div class="wrap"><div class="bar">
-    <div class="brand"><h1>GameArchive</h1><small>static build archive</small></div>
+    <div class="brand"><h1>GameArchive</h1><small>link index</small></div>
   </div></div>
 </header>
 <main>
@@ -67,10 +67,10 @@
       <button class="btn ghost" id="reload" type="button">reload</button>
     </div>
     <table>
-      <thead><tr><th>identifier</th><th>size</th><th></th></tr></thead>
+      <thead><tr><th>identifier</th><th>host</th><th></th></tr></thead>
       <tbody id="rows"></tbody>
     </table>
-    <div class="empty" id="empty" hidden>no .zip files in games/</div>
+    <div class="empty" id="empty" hidden>no entries in data/games.json</div>
     <p class="status" id="status"></p>
   </div>
 </main>
@@ -86,52 +86,54 @@
   const filterEl = $("filter");
   let items = [];
 
-  const stripZip = n => n.replace(/\.zip$/i, "");
-  const fmtSize = b => {
-    if (!b) return "0 B";
-    const u = ["B","KB","MB","GB","TB"]; let i = 0;
-    while (b >= 1000 && i < u.length - 1) { b /= 1000; i++; }
-    return (b < 10 && i > 0 ? b.toFixed(2) : Math.round(b)) + " " + u[i];
-  };
+  function hostOf(url) {
+    try { return new URL(url, location.href).hostname.replace(/^www\./, ""); }
+    catch { return ""; }
+  }
 
   function render() {
     const q = filterEl.value.trim().toLowerCase();
-    const shown = items.filter(x => stripZip(x.name).toLowerCase().includes(q));
+    const shown = items.filter(x => x.name.toLowerCase().includes(q));
     rowsEl.innerHTML = "";
     emptyEl.hidden = shown.length !== 0;
     for (const it of shown) {
       const tr  = document.createElement("tr");
       const tdN = document.createElement("td"); tdN.className = "name";
       const aN  = document.createElement("a");
-      aN.textContent = stripZip(it.name);
-      aN.href = "games/" + encodeURIComponent(it.name);
-      aN.setAttribute("download", "");
+      aN.textContent = it.name;
+      aN.href = it.url;
+      aN.target = "_blank";
+      aN.rel = "noopener";
       tdN.appendChild(aN);
-      const tdS = document.createElement("td"); tdS.className = "size";
-      tdS.textContent = fmtSize(it.size);
+      const tdH = document.createElement("td"); tdH.className = "host";
+      tdH.textContent = hostOf(it.url);
       const tdG = document.createElement("td"); tdG.className = "get";
       const aG  = document.createElement("a");
       aG.textContent = "download";
-      aG.href = "games/" + encodeURIComponent(it.name);
-      aG.setAttribute("download", "");
+      aG.href = it.url;
+      aG.target = "_blank";
+      aG.rel = "noopener";
       tdG.appendChild(aG);
-      tr.append(tdN, tdS, tdG);
+      tr.append(tdN, tdH, tdG);
       rowsEl.appendChild(tr);
     }
-    ledeEl.textContent = shown.length + " of " + items.length + " games";
+    ledeEl.textContent = shown.length + " of " + items.length + " entries";
   }
 
   async function load() {
-    statusEl.textContent = "loading manifest.json…";
+    statusEl.textContent = "loading data/games.json…";
     try {
-      const r = await fetch("manifest.json", { cache: "no-store" });
+      const r = await fetch("data/games.json", { cache: "no-store" });
       if (!r.ok) throw new Error("HTTP " + r.status);
       const j = await r.json();
-      items = j.files || [];
-      statusEl.textContent = "ok · " + items.length + " files";
+      items = Object.keys(j).map(k => ({ name: k, url: String(j[k]) }));
+      items.sort((a, b) =>
+        a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" })
+      );
+      statusEl.textContent = "ok · " + items.length + " entries";
     } catch (e) {
       items = [];
-      statusEl.textContent = "manifest error: " + e.message;
+      statusEl.textContent = "games.json error: " + e.message;
     }
     render();
   }
